@@ -30,7 +30,7 @@ namespace SauceDemoUiTests.Helpers
             if (subtotal < 0)
                 throw new ArgumentOutOfRangeException(nameof(subtotal), "Сома теріс бола алмайды");
 
-            return Math.Truncate(subtotal * TaxRate * 100) / 100;
+            return Math.Round(subtotal * TaxRate, 2, MidpointRounding.AwayFromZero);
         }
 
         /// <summary>Жалпы сома (Total) = Item total + Tax.</summary>
