@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 13-зертхана, 6-тапсырма: Coverlet кодты қамту есебінің баптаулары -->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat code coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+          <!-- Біздің код тест жобасының ішінде орналасқан, сондықтан оны да қамтимыз -->
+          <IncludeTestAssembly>true</IncludeTestAssembly>
+          <!-- Тек өнімдік код: көмекші кластар мен Page Object-тер (тест кластары есептелмейді) -->
+          <Include>[SauceDemoUiTests]SauceDemoUiTests.Helpers.*,[SauceDemoUiTests]SauceDemoUiTests.Pages.*</Include>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

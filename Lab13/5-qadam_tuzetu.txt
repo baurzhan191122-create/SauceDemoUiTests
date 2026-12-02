@@ -1,0 +1,26 @@
+5-ҚАДАМ. ҚАТЕНІ ТҮЗЕТУ ЖӘНЕ РЕГРЕССИЯЛЫҚ ТЕСТ ҚОСУ
+=================================================
+
+1) Helpers/OrderCalculator.cs, Tax(...) әдісінде дұрыс жолды қайтарыңыз:
+
+            return Math.Round(subtotal * TaxRate, 2, MidpointRounding.AwayFromZero);
+
+2) Lab13/5-qadam_OrderCalculatorRegressionTests.cs.txt файлын
+   Tests/OrderCalculatorRegressionTests.cs деп көшіріңіз.
+
+3) Жергілікті тексеру (браузерсіз, ~2 секунд):
+       dotnet test --filter "Category=Unit"
+
+   Ескерту: түзетуден БҰРЫН (Truncate тұрғанда) осы жаңа тесттің құлайтынына
+   көз жеткізуге болады — бұл тесттің шынымен регрессияны ұстайтынын дәлелдейді.
+
+4) Жіберу:
+       git add .
+       git commit -m "BUG-001 түзетілді: салық дөңгелектеледі + регрессиялық тест"
+       git push
+
+5) Actions бетінде екі кезең де жасыл ✅ болуы керек:
+       Build + Smoke tests  ✅  →  Full regression + coverage  ✅
+   Осы бетті скриншотқа түсіріңіз (есептегі «сәтті іске қосу» суреті).
+   Run бетінің төменгі жағындағы Artifacts бөлімінен coverage-report жүктеп алып,
+   index.html ашыңыз — бұл 6-тапсырманың нәтижесі.

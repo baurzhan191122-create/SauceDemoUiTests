@@ -1,0 +1,118 @@
+# 13-зертхана: үздіксіз интеграция (CI) конвейері — GitHub Actions
+# Әр push және pull request кезінде: құрастыру → түтін тесттері → толық регрессия + coverage
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:        # Actions бетінен қолмен іске қосу батырмасы
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  HEADLESS: "1"             # Chrome терезесіз
+  DEMO_PAUSE: "0"           # тесттен кейінгі 5 секундтық үзілісті өшіру
+
+jobs:
+  # ---------- 1-кезең: құрастыру + түтін (Smoke) тесттері ----------
+  smoke:
+    name: Build + Smoke tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Репозиторийді жүктеу
+        uses: actions/checkout@v4
+
+      - name: .NET 8 SDK орнату
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Тәуелділіктерді қалпына келтіру
+        run: dotnet restore
+
+      - name: Құрастыру (build)
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Түтін тесттері (Category=Smoke)
+        run: >
+          dotnet test --no-build --configuration Release
+          --filter "Category=Smoke"
+          --logger "trx;LogFileName=smoke.trx"
+          --logger "console;verbosity=normal"
+          --results-directory TestResults
+
+      - name: Smoke нәтижелерін сақтау
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-results
+          path: |
+            TestResults/**/*.trx
+            bin/Release/net8.0/Screenshots/*.png
+          if-no-files-found: ignore
+
+  # ---------- 2-кезең: толық регрессия + кодты қамту ----------
+  regression:
+    name: Full regression + coverage
+    needs: smoke            # Smoke сәтті өтсе ғана іске қосылады
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Тәуелділіктер және құрастыру
+        run: |
+          dotnet restore
+          dotnet build --no-restore --configuration Release
+
+      - name: Толық регрессиялық жиынтық (Category=Regression) + Coverlet
+        run: >
+          dotnet test --no-build --configuration Release
+          --filter "Category=Regression"
+          --settings coverlet.runsettings
+          --collect:"XPlat Code Coverage"
+          --logger "trx;LogFileName=regression.trx"
+          --logger "html;LogFileName=regression.html"
+          --logger "console;verbosity=normal"
+          --results-directory TestResults
+
+      - name: Coverage HTML есебін жасау (ReportGenerator)
+        if: always()
+        uses: danielpalme/ReportGenerator-GitHub-Action@5
+        with:
+          reports: 'TestResults/**/coverage.cobertura.xml'
+          targetdir: 'CoverageReport'
+          reporttypes: 'Html;MarkdownSummaryGithub'
+
+      - name: Coverage қорытындысын Summary бетіне шығару
+        if: always()
+        run: |
+          if [ -f CoverageReport/SummaryGithub.md ]; then
+            cat CoverageReport/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Coverage есебін артефакт ретінде сақтау
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: |
+            CoverageReport/
+            TestResults/**/coverage.cobertura.xml
+          if-no-files-found: ignore
+
+      - name: Тест нәтижелері мен скриншоттарды сақтау
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-results
+          path: |
+            TestResults/**/*.trx
+            TestResults/**/*.html
+            bin/Release/net8.0/Screenshots/*.png
+          if-no-files-found: ignore

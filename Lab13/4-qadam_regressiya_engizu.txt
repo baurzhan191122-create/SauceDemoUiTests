@@ -1,0 +1,45 @@
+4-ҚАДАМ. РЕГРЕССИЯНЫ ӘДЕЙІ ЕНГІЗУ
+=================================
+
+Сценарий: әзірлеуші салықты есептеуді «оңтайландырып», Math.Round орнына
+Math.Truncate қолданды (бөлшек бөлігі жай кесіліп тасталады).
+
+Файл: Helpers/OrderCalculator.cs, Tax(...) әдісі.
+
+БЫЛАЙ ЕДІ (дұрыс):
+
+            return Math.Round(subtotal * TaxRate, 2, MidpointRounding.AwayFromZero);
+
+БЫЛАЙ ӨЗГЕРТІҢІЗ (қате — регрессия):
+
+            // «Оңтайландыру»: дөңгелектеудің орнына 2 таңбадан кейінгісін кесіп тастаймыз
+            return Math.Truncate(subtotal * TaxRate * 100) / 100;
+
+Содан кейін:
+    git add .
+    git commit -m "Tax есептеуін оңтайландыру (регрессия)"
+    git push
+
+Не болады:
+  * OrderCalculatorTests модульдік тесттері ӨТЕДІ — олардағы сомалар (10, 12.50, 50, 100)
+    8%-ға дәл бөлінеді, сондықтан қате байқалмайды.
+  * UI тест Checkout_TwoProducts_OrderCompleted (Smoke) ҚҰЛАЙДЫ:
+        39.98 × 0.08 = 3.1984 → Truncate = 3.19, ал сайт 3.20 көрсетеді.
+  * GitHub Actions-та "Build + Smoke tests" қызыл ❌, "Full regression" іске қосылмайды.
+
+Журналда (Actions → tests → Build + Smoke tests → "Түтін тесттері" қадамы) күтілетін жолдар:
+
+    Failed Checkout_TwoProducts_OrderCompleted
+    Error Message:
+       Multiple failures or warnings in test:
+      1)   Tax (8%)
+      Expected: 3.19m
+      But was:  3.20m
+      2)   Total
+      Expected: 43.17m
+      But was:  43.18m
+
+    Failed!  - Failed: 1, Passed: N, Skipped: 0 ...
+    Error: Process completed with exit code 1.
+
+Осы бетті скриншотқа түсіріңіз (есептегі «сәтсіз іске қосу» суреті).

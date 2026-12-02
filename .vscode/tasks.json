@@ -1,0 +1,64 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "type": "shell",
+      "command": "dotnet build",
+      "group": "build",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "test: барлық тесттер + есеп",
+      "type": "shell",
+      "command": "dotnet test --logger \"trx;LogFileName=results.trx\" --logger \"html;LogFileName=report.html\" --results-directory TestResults",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "test: тек кіру (Login)",
+      "type": "shell",
+      "command": "dotnet test --filter \"Category=Login\"",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "test: тапсырыс (Checkout)",
+      "type": "shell",
+      "command": "dotnet test --filter \"Category=Checkout\"",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "test: скриншот демо (әдейі құлайды)",
+      "type": "shell",
+      "command": "dotnet test --filter \"FullyQualifiedName~ScreenshotDemo\" --logger \"html;LogFileName=demo.html\" --results-directory TestResults",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "test: түтін (Smoke)",
+      "type": "shell",
+      "command": "dotnet test --filter \"Category=Smoke\"",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "test: модульдік (Unit, браузерсіз)",
+      "type": "shell",
+      "command": "dotnet test --filter \"Category=Unit\"",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "test: толық регрессия + coverage",
+      "type": "shell",
+      "command": "dotnet test --filter \"Category=Regression\" --settings coverlet.runsettings --collect:\"XPlat Code Coverage\" --results-directory TestResults",
+      "group": "test",
+      "problemMatcher": []
+    }
+  ]
+}
